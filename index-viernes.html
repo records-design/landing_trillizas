@@ -652,8 +652,7 @@
           <span class="follow-line"></span>
         </span>
         <p class="section-eyebrow">Volumen 2 · Música nueva</p>
-        <p class="disco2__sub">Cada semana sale un tema nuevo, hasta completar el Volumen 2.</p>
-        <p class="disco2__progress" id="disco2Progress" hidden></p>
+        <p class="disco2__sub">Cada semana sale un tema nuevo.</p>
       </div>
       <div class="disco2__grid" id="disco2Grid"></div>
     </div>
@@ -1381,11 +1380,9 @@
        Volumen 2: temas nuevos. Cada viernes se agrega UNA línea al final
        de `songs` (título, portada y link de escucha). Se muestran del más
        nuevo al más viejo, y el más nuevo lleva la etiqueta "Nuevo".
-       Si se completa el disco, poner la cantidad total en DISCO2_TOTAL
-       para que aparezca el contador "N de TOTAL temas". -->
+       -->
   <script>
     (function () {
-      var DISCO2_TOTAL = null; // ej: 12
       var songs = [
         {
           title: 'Si tú tienes muchas ganas',
@@ -1433,13 +1430,6 @@
         grid.appendChild(a);
       });
 
-      if (DISCO2_TOTAL) {
-        var prog = document.getElementById('disco2Progress');
-        if (prog) {
-          prog.textContent = songs.length + ' de ' + DISCO2_TOTAL + ' temas';
-          prog.hidden = false;
-        }
-      }
       wrap.hidden = false;
     })();
   </script>

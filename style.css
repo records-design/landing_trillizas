@@ -5624,16 +5624,6 @@ body.has-sections .serie-section::before {
   opacity: 0.85;
 }
 
-.disco2__progress {
-  margin: 0;
-  color: var(--gold-title);
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
 .disco2__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 240px));
