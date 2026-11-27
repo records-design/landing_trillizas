@@ -1197,14 +1197,23 @@
         .replace(/[^a-z0-9]+/g, '_')
         .replace(/^_+|_+$/g, '');
 
+      // Temporada 1 conserva sus botones de siempre (episodio_N). Desde la
+      // temporada 2 la numeración vuelve a empezar en 1, así que se
+      // trackean como episodio_t<temporada>_<N> (ej. episodio_t2_1) para
+      // no mezclar sus clics con los del episodio 1 de la temporada 1.
+      var seasonNum = ep.season || 1;
+      var trackKey = isSpecial
+        ? 'episodio_especial_' + specialSlug
+        : (seasonNum > 1 ? 'episodio_t' + seasonNum + '_' + ep.episode : 'episodio_' + ep.episode);
+
       a.setAttribute('aria-label', isSpecial
         ? 'Ver episodio especial: ' + ep.title
-        : 'Ver episodio ' + ep.episode + ': ' + ep.title);
+        : (seasonNum > 1
+          ? 'Ver episodio ' + ep.episode + ' de la temporada ' + seasonNum + ': ' + ep.title
+          : 'Ver episodio ' + ep.episode + ': ' + ep.title));
       a.setAttribute('data-event', 'WatchVideo');
       a.setAttribute('data-destination', 'YouTube');
-      a.setAttribute('data-track-button', isSpecial
-        ? 'episodio_especial_' + specialSlug
-        : 'episodio_' + ep.episode);
+      a.setAttribute('data-track-button', trackKey);
 
       var playIconHtml =
         '<span class="episode-tile__play" aria-hidden="true">'
@@ -1275,6 +1284,11 @@
       var existingAccordion = flatGrid.parentNode.querySelector('.season-accordion');
       if (existingAccordion) existingAccordion.remove();
       flatGrid.style.display = 'none';
+
+      // El rótulo fijo "Primera Temporada" de arriba ya no aplica: cada
+      // bloque del acordeón trae su propio "Temporada N".
+      var fixedSeasonLabel = document.querySelector('#serie-section .season-flourish');
+      if (fixedSeasonLabel) fixedSeasonLabel.style.display = 'none';
 
       var bySeason = {};
       list.forEach(function (ep) {

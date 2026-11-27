@@ -54,9 +54,14 @@ const EPISODE_NUMBERS = [1, 2, 3, 4, 5, 6, 7];
 // (y su columna en las 3 tablas de conversión de index.php) cuando salga otro.
 const SPECIAL_EPISODES = ['halloween' => 'Halloween'];
 
+// Temporada 2: la numeración vuelve a empezar en 1, así que sus botones se
+// llaman 'episodio_t2_N' (ver buildEpisodeTile en index.html). Sumar acá cada
+// episodio nuevo de la temporada 2 (y su columna en index.php).
+const SEASON2_EPISODE_NUMBERS = [1, 2];
+
 const YOUTUBE_SUB_BUTTONS = ['social_youtube', 'proximos_episodios_canal', 'footer_babidibu_tv'];
 const ALBUM_BUTTONS = ['escuchar_album', 'social_spotify'];
-const GOAL_BUTTONS_SQL = "button IN ('ver_serie','escuchar_album','social_spotify','social_youtube','proximos_episodios_canal','footer_babidibu_tv') OR button REGEXP '^episodio_([0-9]+|especial_[a-z0-9_]+)$'";
+const GOAL_BUTTONS_SQL = "button IN ('ver_serie','escuchar_album','social_spotify','social_youtube','proximos_episodios_canal','footer_babidibu_tv') OR button REGEXP '^episodio_([0-9]+|t[0-9]+_[0-9]+|especial_[a-z0-9_]+)$'";
 
 // ------------------------------------------------------------
 // Filtros opcionales por anuncio específico (?ad_id=...) y/o por
@@ -334,6 +339,9 @@ function conversionBreakdown($pdo, $dimSql, $dimAlias, $cond, $condParam, $range
     foreach (SPECIAL_EPISODES as $slug => $label) {
         $epDefs[] = ['key' => "sp_$slug", 'button' => "episodio_especial_$slug", 'label' => $label];
     }
+    foreach (SEASON2_EPISODE_NUMBERS as $n) {
+        $epDefs[] = ['key' => "t2ep$n", 'button' => "episodio_t2_$n", 'n' => $n, 'season' => 2];
+    }
     $epCols = implode(",\n            ", array_map(
         fn($d) => "SUM(has_{$d['key']}) con_{$d['key']}",
         $epDefs
@@ -388,6 +396,7 @@ function conversionBreakdown($pdo, $dimSql, $dimAlias, $cond, $condParam, $range
             ];
             if (isset($d['n'])) {
                 $entry['n'] = $d['n'];
+                if (isset($d['season'])) $entry['season'] = $d['season'];
             } else {
                 $entry['label'] = $d['label'];
             }
