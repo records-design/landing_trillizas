@@ -5941,7 +5941,7 @@ body.has-sections .serie-section::before {
   }
 
   .song-card__platforms-icons {
-    --s: 0.56;
+    --s: 0.5;
     gap: 8px;
   }
 
@@ -5998,7 +5998,7 @@ body.has-sections .serie-section::before {
   }
 
   .song-card__platforms-icons {
-    --s: 0.66;
+    --s: 0.56;
     gap: 10px 14px;
   }
 
@@ -6012,6 +6012,6 @@ body.has-sections .serie-section::before {
 
 /* Escala de los logos de plataformas: crece con el ancho de la tarjeta para
    que los 6 entren siempre en una fila. */
-@media (min-width: 1000px) { .song-card__platforms-icons { --s: 0.78; } }
-@media (min-width: 1100px) { .song-card__platforms-icons { --s: 0.88; } }
-@media (min-width: 1220px) { .song-card__platforms-icons { --s: 1; } }
+@media (min-width: 1000px) { .song-card__platforms-icons { --s: 0.64; } }
+@media (min-width: 1100px) { .song-card__platforms-icons { --s: 0.72; } }
+@media (min-width: 1220px) { .song-card__platforms-icons { --s: 0.8; } }
