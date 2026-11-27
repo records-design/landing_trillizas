@@ -5614,12 +5614,61 @@ body.has-sections .serie-section::before {
   text-align: center;
 }
 
-.disco2__title {
-  margin-top: 6px;
+.disco2__banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 0;
+  padding: 12px 28px;
+
+  border: 1px solid rgba(216, 178, 92, 0.6);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(216, 178, 92, 0.30), rgba(217, 70, 239, 0.16));
+
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-size: clamp(16px, 2vw, 22px);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+
+  box-shadow:
+    0 0 22px rgba(216, 178, 92, 0.28),
+    inset 0 0 14px rgba(216, 178, 92, 0.10);
+  animation: disco2BannerGlow 3s ease-in-out infinite;
 }
 
-.disco2__label {
-  margin: 0;
+.disco2__banner svg {
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
+  color: var(--gold-title);
+}
+
+.disco2__banner-spark {
+  color: var(--gold);
+  font-size: 0.8em;
+}
+
+/* Brillo suave y constante, para que la franja llame la atención sin ser
+   agresiva (mismo criterio que el botón "Suscribite al canal"). */
+@keyframes disco2BannerGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 16px rgba(216, 178, 92, 0.22),
+      inset 0 0 12px rgba(216, 178, 92, 0.08);
+  }
+  50% {
+    box-shadow:
+      0 0 32px rgba(216, 178, 92, 0.46),
+      inset 0 0 18px rgba(216, 178, 92, 0.16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disco2__banner {
+    animation: none;
+  }
 }
 
 .disco2__sub {
@@ -5761,15 +5810,6 @@ body.has-sections .serie-section::before {
 @media (min-width: 701px) {
   .disco2 {
     width: min(1040px, 100%);
-  }
-
-  /* Título en una sola línea (en celular se mantiene en dos). */
-  .disco2__title {
-    white-space: nowrap;
-  }
-
-  .disco2__title br {
-    display: none;
   }
 
   /* Con un solo tema, que no se estire a todo el ancho. */
