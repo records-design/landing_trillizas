@@ -172,7 +172,7 @@
   />
 
   <!-- CSS -->
-  <link rel="stylesheet" href="style.css?v=20260909navblur1" />
+  <link rel="stylesheet" href="style.css?v=20261127music4" />
 </head>
 
 <body class="has-sections">
@@ -328,7 +328,7 @@
         <a
           id="ctaVideoclip"
           class="magic-button magic-button--purple"
-          href="https://linktw.in/molbbw"
+          href="https://linktw.in/vjgwbp"
           data-content-key="cta_serie_link"
           target="_blank"
           rel="noopener noreferrer"
@@ -636,6 +636,31 @@
         </div>
       </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Volumen 2: temas nuevos, uno por semana. Se llena con el array
+       `songs` del <script> de más abajo (agregar una línea por tema).
+       Va en su propia sección (y no dentro de la del álbum) porque el
+       contenido del álbum se desborda de su caja y pisaría esta franja. -->
+  <section class="disco2-section" id="disco2Section" aria-label="Música nueva" hidden>
+    <div class="disco2" id="disco2">
+      <div class="disco2__head">
+        <span class="section-divider" aria-hidden="true">
+          <span class="follow-line"></span>
+          <span class="follow-diamond"></span>
+          <span class="follow-line"></span>
+        </span>
+        <h3 class="disco2__banner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
+          </svg>
+          <span>Nueva música</span>
+          <span class="disco2__banner-spark" aria-hidden="true">&#10022;</span>
+        </h3>
+        <p class="disco2__sub">Cada semana sale un tema nuevo.</p>
+      </div>
+      <div class="disco2__grid" id="disco2Grid"></div>
     </div>
   </section>
 
@@ -1177,6 +1202,20 @@
         title: 'Halloween',
         thumbnail: 'imagenes/miniatura_halloween_web.jpg',
         youtubeUrl: 'https://linktw.in/rymmbq'
+      },
+      {
+        season: 2,
+        episode: 1,
+        title: 'No me gustan las verduras',
+        thumbnail: 'imagenes/miniatura_t2_ep1_web.jpg',
+        youtubeUrl: 'https://linktw.in/ltfink'
+      },
+      {
+        season: 2,
+        episode: 2,
+        title: 'Si tú tienes muchas ganas',
+        thumbnail: 'imagenes/miniatura_t2_ep2_web.jpg',
+        youtubeUrl: 'https://linktw.in/vjgwbp'
       }
     ];
 
@@ -1197,14 +1236,23 @@
         .replace(/[^a-z0-9]+/g, '_')
         .replace(/^_+|_+$/g, '');
 
+      // Temporada 1 conserva sus botones de siempre (episodio_N). Desde la
+      // temporada 2 la numeración vuelve a empezar en 1, así que se
+      // trackean como episodio_t<temporada>_<N> (ej. episodio_t2_1) para
+      // no mezclar sus clics con los del episodio 1 de la temporada 1.
+      var seasonNum = ep.season || 1;
+      var trackKey = isSpecial
+        ? 'episodio_especial_' + specialSlug
+        : (seasonNum > 1 ? 'episodio_t' + seasonNum + '_' + ep.episode : 'episodio_' + ep.episode);
+
       a.setAttribute('aria-label', isSpecial
         ? 'Ver episodio especial: ' + ep.title
-        : 'Ver episodio ' + ep.episode + ': ' + ep.title);
+        : (seasonNum > 1
+          ? 'Ver episodio ' + ep.episode + ' de la temporada ' + seasonNum + ': ' + ep.title
+          : 'Ver episodio ' + ep.episode + ': ' + ep.title));
       a.setAttribute('data-event', 'WatchVideo');
       a.setAttribute('data-destination', 'YouTube');
-      a.setAttribute('data-track-button', isSpecial
-        ? 'episodio_especial_' + specialSlug
-        : 'episodio_' + ep.episode);
+      a.setAttribute('data-track-button', trackKey);
 
       var playIconHtml =
         '<span class="episode-tile__play" aria-hidden="true">'
@@ -1276,6 +1324,11 @@
       if (existingAccordion) existingAccordion.remove();
       flatGrid.style.display = 'none';
 
+      // El rótulo fijo "Primera Temporada" de arriba ya no aplica: cada
+      // bloque del acordeón trae su propio "Temporada N".
+      var fixedSeasonLabel = document.querySelector('#serie-section .season-flourish');
+      if (fixedSeasonLabel) fixedSeasonLabel.style.display = 'none';
+
       var bySeason = {};
       list.forEach(function (ep) {
         var s = ep.season || 1;
@@ -1327,6 +1380,99 @@
     }
 
     renderEpisodes(episodes);
+  </script>
+
+  <!-- ================================================
+       Volumen 2: temas nuevos. Cada viernes se agrega UNA línea al final
+       de `songs` (título, portada y link de escucha). Se muestran del más
+       nuevo al más viejo, y el más nuevo lleva la etiqueta "Nuevo".
+       Un tema que todavía no salió se deja cargado con `hidden: true` y no
+       se muestra; el día del estreno se borra esa línea (y se sube el link
+       real). -->
+  <script>
+    (function () {
+      var songs = [
+        {
+          title: 'Algo que me hace bien',
+          cover: 'imagenes/tema_algo_que_me_hace_bien_web.jpg',
+          url: 'https://open.spotify.com/album/3JcPzQChnpF3iY5eNVoQDc'
+        },
+        {
+          title: 'Si tú tienes muchas ganas',
+          cover: 'imagenes/tema_si_tu_tienes_muchas_ganas_web.jpg',
+          url: 'https://linktw.in/ebbgmt'
+        },
+        {
+          title: 'Ley de Atracción',
+          cover: 'imagenes/tema_ley_de_atraccion_web.jpg',
+          url: 'https://ffm.to/libromagico1',
+          hidden: true // sale el viernes 4/12/2026; ese día sacar esta línea y poner el link real
+        }
+      ];
+
+      // Plataformas donde están disponibles los temas (se muestran en cada
+      // tarjeta, en este orden). Para sumar una: poner su logo en imagenes/
+      // (blanco, sin fondo, ~22px de alto) y agregar una línea acá.
+      // Logos recortados al contenido (imagenes/plat_*.png). `h` = alto base
+      // en px, calculado para que todos tengan un peso visual parecido: los
+      // largos de una línea (Deezer, Apple Music) quedan más bajos y los
+      // apilados (TIDAL, Amazon Music) más altos. Al agregar una plataforma,
+      // recortar su logo y ajustar `h` hasta que se vea del mismo tamaño.
+      var PLATFORMS = [
+        { name: 'Spotify', icon: 'imagenes/plat_spotify.png', h: 24 },
+        { name: 'YouTube', icon: 'imagenes/plat_youtube.png', h: 27 },
+        { name: 'Apple Music', icon: 'imagenes/plat_apple.png', h: 20 },
+        { name: 'Deezer', icon: 'imagenes/plat_deezer.png', h: 19 },
+        { name: 'TIDAL', icon: 'imagenes/plat_tidal.png', h: 29 },
+        { name: 'Amazon Music', icon: 'imagenes/plat_amazon.png', h: 34 }
+      ];
+      var platformsHtml =
+        '<span class="song-card__platforms">' +
+        '<span class="song-card__platforms-label">Disponible en todas las plataformas</span>' +
+        '<span class="song-card__platforms-icons">' +
+        PLATFORMS.map(function (pl) {
+          return '<img src="' + pl.icon + '" alt="' + pl.name + '" loading="lazy"' +
+            ' style="--h:' + pl.h + 'px" />';
+        }).join('') +
+        '</span></span>';
+
+      var wrap = document.getElementById('disco2Section');
+      var grid = document.getElementById('disco2Grid');
+      songs = songs.filter(function (s) { return !s.hidden; });
+      if (!wrap || !grid || !songs.length) return;
+
+      function slugify(t) {
+        return String(t || '').toLowerCase()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      }
+
+      songs.slice().reverse().forEach(function (song, i) {
+        var a = document.createElement('a');
+        a.className = 'song-card';
+        a.href = song.url || '#';
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.setAttribute('aria-label', 'Escuchar ' + song.title);
+        a.setAttribute('data-event', 'ListenSong');
+        a.setAttribute('data-destination', 'SmartLink');
+        a.setAttribute('data-track-button', 'tema_' + slugify(song.title));
+        a.innerHTML =
+          '<span class="song-card__cover">' +
+          '<img src="' + song.cover + '" alt="Portada de ' + song.title + '" loading="lazy" />' +
+          (i === 0 ? '<span class="song-card__badge">Nuevo</span>' : '') +
+          '</span>' +
+          '<span class="song-card__title">' + song.title + '</span>' +
+          '<span class="song-card__cta">' +
+          '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+          '<path d="M8 5v14l11-7z" /></svg>' +
+          '<span>Escuchar</span></span>' +
+          platformsHtml;
+        grid.appendChild(a);
+      });
+
+      wrap.hidden = false;
+    })();
   </script>
 
   <!-- ================================================
