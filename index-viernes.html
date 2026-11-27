@@ -1413,14 +1413,18 @@
       // Plataformas donde están disponibles los temas (se muestran en cada
       // tarjeta, en este orden). Para sumar una: poner su logo en imagenes/
       // (blanco, sin fondo, ~22px de alto) y agregar una línea acá.
-      // `h` (opcional) = alto en px; los logos apilados (símbolo arriba y
-      // palabra abajo, como TIDAL) necesitan un poco más para leerse.
+      // Logos recortados al contenido (imagenes/plat_*.png). `h` = alto base
+      // en px, calculado para que todos tengan un peso visual parecido: los
+      // largos de una línea (Deezer, Apple Music) quedan más bajos y los
+      // apilados (TIDAL, Amazon Music) más altos. Al agregar una plataforma,
+      // recortar su logo y ajustar `h` hasta que se vea del mismo tamaño.
       var PLATFORMS = [
-        { name: 'Spotify', icon: 'imagenes/spotify_full_web.webp' },
-        { name: 'YouTube', icon: 'imagenes/youtube_full_web.png' },
-        { name: 'Deezer', icon: 'imagenes/deezer_icon_web.png' },
-        { name: 'TIDAL', icon: 'imagenes/tidal_icon_web.png', h: 26 },
-        { name: 'Amazon Music', icon: 'imagenes/amazon_music_icon_web.png' }
+        { name: 'Spotify', icon: 'imagenes/plat_spotify.png', h: 24 },
+        { name: 'YouTube', icon: 'imagenes/plat_youtube.png', h: 27 },
+        { name: 'Apple Music', icon: 'imagenes/plat_apple.png', h: 20 },
+        { name: 'Deezer', icon: 'imagenes/plat_deezer.png', h: 19 },
+        { name: 'TIDAL', icon: 'imagenes/plat_tidal.png', h: 29 },
+        { name: 'Amazon Music', icon: 'imagenes/plat_amazon.png', h: 34 }
       ];
       var platformsHtml =
         '<span class="song-card__platforms">' +
@@ -1428,7 +1432,7 @@
         '<span class="song-card__platforms-icons">' +
         PLATFORMS.map(function (pl) {
           return '<img src="' + pl.icon + '" alt="' + pl.name + '" loading="lazy"' +
-            (pl.h ? ' style="--h:' + pl.h + 'px"' : '') + ' />';
+            ' style="--h:' + pl.h + 'px" />';
         }).join('') +
         '</span></span>';
 
