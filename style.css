@@ -5816,7 +5816,7 @@ body.has-sections .serie-section::before {
 
 .song-card__platforms-icons img {
   display: block;
-  height: 20px;
+  height: var(--h, 20px);
   width: auto;
   opacity: 0.85;
 }
@@ -5857,7 +5857,7 @@ body.has-sections .serie-section::before {
   }
 
   .song-card__platforms-icons img {
-    height: 14px;
+    height: calc(var(--h, 20px) * 0.7);
   }
 
   .song-card__badge {
@@ -5893,11 +5893,10 @@ body.has-sections .serie-section::before {
     grid-template-areas:
       "cover title"
       "cover cta"
-      "cover platforms";
-    grid-template-rows: auto auto auto;
+      "platforms platforms";
+    grid-template-rows: 1fr 1fr auto;
     column-gap: 18px;
     row-gap: 8px;
-    align-content: center;
     align-items: center;
     padding: 12px;
   }
@@ -5919,10 +5918,18 @@ body.has-sections .serie-section::before {
     min-width: 170px;
   }
 
+  /* Franja de plataformas: a todo el ancho de la tarjeta, abajo, para que
+     los 5 logos entren en una sola fila. */
   .song-card__platforms {
     grid-area: platforms;
-    align-self: start;
-    margin-top: 2px;
+    align-self: end;
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(216, 178, 92, 0.18);
+  }
+
+  .song-card__platforms-icons img {
+    height: calc(var(--h, 20px) * 0.85);
   }
 
   .song-card__badge {
@@ -5930,5 +5937,64 @@ body.has-sections .serie-section::before {
     left: 6px;
     padding: 3px 9px;
     font-size: 10px;
+  }
+}
+
+/* Pantallas grandes: tarjetas más amplias (portada, texto, botón y logos
+   más grandes). Tablet y celular mantienen el tamaño de arriba. */
+@media (min-width: 901px) {
+  .disco2 {
+    width: min(1180px, 100%);
+  }
+
+  .disco2__grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+    gap: clamp(20px, 2.4vw, 32px);
+  }
+
+  .disco2__grid .song-card:only-child {
+    max-width: 640px;
+  }
+
+  .song-card {
+    grid-template-columns: clamp(150px, 15vw, 220px) 1fr;
+    column-gap: clamp(20px, 2vw, 30px);
+    row-gap: 12px;
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .song-card__title {
+    font-size: clamp(20px, 2vw, 28px);
+  }
+
+  .song-card__cta {
+    min-width: 200px;
+    padding: 12px 30px;
+    font-size: 14px;
+  }
+
+  .song-card__cta svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .song-card__platforms-label {
+    font-size: 11px;
+  }
+
+  .song-card__platforms-icons {
+    gap: 10px 18px;
+  }
+
+  .song-card__platforms-icons img {
+    height: calc(var(--h, 20px) * 1.2);
+  }
+
+  .song-card__badge {
+    top: 10px;
+    left: 10px;
+    padding: 4px 12px;
+    font-size: 11px;
   }
 }

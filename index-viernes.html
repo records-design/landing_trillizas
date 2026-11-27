@@ -1413,9 +1413,13 @@
       // Plataformas donde están disponibles los temas (se muestran en cada
       // tarjeta, en este orden). Para sumar una: poner su logo en imagenes/
       // (blanco, sin fondo, ~22px de alto) y agregar una línea acá.
+      // `h` (opcional) = alto en px; los logos apilados (símbolo arriba y
+      // palabra abajo, como TIDAL) necesitan un poco más para leerse.
       var PLATFORMS = [
         { name: 'Spotify', icon: 'imagenes/spotify_full_web.webp' },
         { name: 'YouTube', icon: 'imagenes/youtube_full_web.png' },
+        { name: 'Deezer', icon: 'imagenes/deezer_icon_web.png' },
+        { name: 'TIDAL', icon: 'imagenes/tidal_icon_web.png', h: 26 },
         { name: 'Amazon Music', icon: 'imagenes/amazon_music_icon_web.png' }
       ];
       var platformsHtml =
@@ -1423,7 +1427,8 @@
         '<span class="song-card__platforms-label">Disponible en todas las plataformas</span>' +
         '<span class="song-card__platforms-icons">' +
         PLATFORMS.map(function (pl) {
-          return '<img src="' + pl.icon + '" alt="' + pl.name + '" loading="lazy" />';
+          return '<img src="' + pl.icon + '" alt="' + pl.name + '" loading="lazy"' +
+            (pl.h ? ' style="--h:' + pl.h + 'px"' : '') + ' />';
         }).join('') +
         '</span></span>';
 
@@ -1455,9 +1460,8 @@
           '</span>' +
           '<span class="song-card__title">' + song.title + '</span>' +
           '<span class="song-card__cta">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
-          'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-          '<path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>' +
+          '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+          '<path d="M8 5v14l11-7z" /></svg>' +
           '<span>Escuchar</span></span>' +
           platformsHtml;
         grid.appendChild(a);
