@@ -5614,6 +5614,14 @@ body.has-sections .serie-section::before {
   text-align: center;
 }
 
+.disco2__title {
+  margin-top: 6px;
+}
+
+.disco2__label {
+  margin: 0;
+}
+
 .disco2__sub {
   max-width: 560px;
   margin: 0;
