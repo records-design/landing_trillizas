@@ -5763,6 +5763,15 @@ body.has-sections .serie-section::before {
     width: min(1040px, 100%);
   }
 
+  /* Título en una sola línea (en celular se mantiene en dos). */
+  .disco2__title {
+    white-space: nowrap;
+  }
+
+  .disco2__title br {
+    display: none;
+  }
+
   /* Con un solo tema, que no se estire a todo el ancho. */
   .disco2__grid .song-card:only-child {
     width: 100%;
