@@ -172,7 +172,7 @@
   />
 
   <!-- CSS -->
-  <link rel="stylesheet" href="style.css?v=20260909navblur1" />
+  <link rel="stylesheet" href="style.css?v=20261127disco2" />
 </head>
 
 <body class="has-sections">
@@ -636,6 +636,26 @@
         </div>
       </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Volumen 2: temas nuevos, uno por semana. Se llena con el array
+       `songs` del <script> de más abajo (agregar una línea por tema).
+       Va en su propia sección (y no dentro de la del álbum) porque el
+       contenido del álbum se desborda de su caja y pisaría esta franja. -->
+  <section class="disco2-section" id="disco2Section" aria-label="Volumen 2" hidden>
+    <div class="disco2" id="disco2">
+      <div class="disco2__head">
+        <span class="section-divider" aria-hidden="true">
+          <span class="follow-line"></span>
+          <span class="follow-diamond"></span>
+          <span class="follow-line"></span>
+        </span>
+        <p class="section-eyebrow">Volumen 2 · Música nueva</p>
+        <p class="disco2__sub">Cada semana sale un tema nuevo, hasta completar el Volumen 2.</p>
+        <p class="disco2__progress" id="disco2Progress" hidden></p>
+      </div>
+      <div class="disco2__grid" id="disco2Grid"></div>
     </div>
   </section>
 
@@ -1355,6 +1375,73 @@
     }
 
     renderEpisodes(episodes);
+  </script>
+
+  <!-- ================================================
+       Volumen 2: temas nuevos. Cada viernes se agrega UNA línea al final
+       de `songs` (título, portada y link de escucha). Se muestran del más
+       nuevo al más viejo, y el más nuevo lleva la etiqueta "Nuevo".
+       Si se completa el disco, poner la cantidad total en DISCO2_TOTAL
+       para que aparezca el contador "N de TOTAL temas". -->
+  <script>
+    (function () {
+      var DISCO2_TOTAL = null; // ej: 12
+      var songs = [
+        {
+          title: 'Si tú tienes muchas ganas',
+          cover: 'imagenes/tema_si_tu_tienes_muchas_ganas_web.jpg',
+          url: 'https://ffm.to/libromagico1'
+        },
+        {
+          title: 'Ley de Atracción',
+          cover: 'imagenes/tema_ley_de_atraccion_web.jpg',
+          url: 'https://ffm.to/libromagico1'
+        }
+      ];
+
+      var wrap = document.getElementById('disco2Section');
+      var grid = document.getElementById('disco2Grid');
+      if (!wrap || !grid || !songs.length) return;
+
+      function slugify(t) {
+        return String(t || '').toLowerCase()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      }
+
+      songs.slice().reverse().forEach(function (song, i) {
+        var a = document.createElement('a');
+        a.className = 'song-card';
+        a.href = song.url || '#';
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.setAttribute('aria-label', 'Escuchar ' + song.title);
+        a.setAttribute('data-event', 'ListenSong');
+        a.setAttribute('data-destination', 'SmartLink');
+        a.setAttribute('data-track-button', 'tema_' + slugify(song.title));
+        a.innerHTML =
+          '<span class="song-card__cover">' +
+          '<img src="' + song.cover + '" alt="Portada de ' + song.title + '" loading="lazy" />' +
+          (i === 0 ? '<span class="song-card__badge">Nuevo</span>' : '') +
+          '</span>' +
+          '<span class="song-card__title">' + song.title + '</span>' +
+          '<span class="song-card__cta">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+          'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>' +
+          '<span>Escuchar</span></span>';
+        grid.appendChild(a);
+      });
+
+      if (DISCO2_TOTAL) {
+        var prog = document.getElementById('disco2Progress');
+        if (prog) {
+          prog.textContent = songs.length + ' de ' + DISCO2_TOTAL + ' temas';
+          prog.hidden = false;
+        }
+      }
+      wrap.hidden = false;
+    })();
   </script>
 
   <!-- ================================================
