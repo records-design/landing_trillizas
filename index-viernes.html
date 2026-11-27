@@ -1380,14 +1380,17 @@
        Volumen 2: temas nuevos. Cada viernes se agrega UNA línea al final
        de `songs` (título, portada y link de escucha). Se muestran del más
        nuevo al más viejo, y el más nuevo lleva la etiqueta "Nuevo".
-       -->
+       Un tema que todavía no salió se deja cargado con `hidden: true` y no
+       se muestra; el día del estreno se borra esa línea (y se sube el link
+       real). -->
   <script>
     (function () {
       var songs = [
         {
           title: 'Si tú tienes muchas ganas',
           cover: 'imagenes/tema_si_tu_tienes_muchas_ganas_web.jpg',
-          url: 'https://ffm.to/libromagico1'
+          url: 'https://ffm.to/libromagico1',
+          hidden: true // sale en ~15 días (desde 27/11/2026); todavía no mostrar
         },
         {
           title: 'Ley de Atracción',
@@ -1398,6 +1401,7 @@
 
       var wrap = document.getElementById('disco2Section');
       var grid = document.getElementById('disco2Grid');
+      songs = songs.filter(function (s) { return !s.hidden; });
       if (!wrap || !grid || !songs.length) return;
 
       function slugify(t) {

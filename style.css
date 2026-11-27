@@ -5755,6 +5755,13 @@ body.has-sections .serie-section::before {
     width: min(1040px, 100%);
   }
 
+  /* Con un solo tema, que no se estire a todo el ancho. */
+  .disco2__grid .song-card:only-child {
+    width: 100%;
+    max-width: 520px;
+    justify-self: center;
+  }
+
   .disco2__grid {
     grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   }
