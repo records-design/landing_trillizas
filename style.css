@@ -5746,3 +5746,51 @@ body.has-sections .serie-section::before {
     font-size: 10px;
   }
 }
+
+/* Desktop/tablet: tarjetas horizontales (portada a la izquierda, texto a
+   la derecha) para aprovechar el ancho y no dejar tanto vacío a los lados.
+   En celular se mantienen las tarjetas verticales de 2 columnas de arriba. */
+@media (min-width: 701px) {
+  .disco2 {
+    width: min(1040px, 100%);
+  }
+
+  .disco2__grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  }
+
+  .song-card {
+    display: grid;
+    grid-template-columns: 132px 1fr;
+    grid-template-areas:
+      "cover title"
+      "cover cta";
+    grid-template-rows: 1fr 1fr;
+    column-gap: 18px;
+    row-gap: 6px;
+    align-items: center;
+    padding: 12px;
+  }
+
+  .song-card__cover {
+    grid-area: cover;
+  }
+
+  .song-card__title {
+    grid-area: title;
+    align-self: end;
+    font-size: clamp(17px, 1.6vw, 21px);
+  }
+
+  .song-card__cta {
+    grid-area: cta;
+    align-self: start;
+  }
+
+  .song-card__badge {
+    top: 6px;
+    left: 6px;
+    padding: 3px 9px;
+    font-size: 10px;
+  }
+}
