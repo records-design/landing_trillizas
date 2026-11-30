@@ -5830,59 +5830,56 @@ body.has-sections .serie-section::before {
   opacity: 0.9;
 }
 
-/* Celular: 2 columnas, así con muchos temas la página no se hace eterna. */
+/* Celular: una tarjeta debajo de la otra, a todo el ancho (portada grande
+   arriba; nombre, botón y plataformas abajo). */
 @media (max-width: 700px) {
   .disco2__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  .disco2__grid .song-card:only-child {
-    grid-column: 1 / -1;
-    justify-self: center;
-    width: min(240px, 100%);
+    grid-template-columns: 1fr;
+    gap: 18px;
   }
 
   .song-card {
-    padding: 8px;
-    gap: 10px;
+    padding: 12px;
+    gap: 12px;
   }
 
   .song-card__title {
-    font-size: 15px;
+    font-size: 20px;
   }
 
   .song-card__cta {
     align-self: stretch;
-    padding: 8px 12px;
+    padding: 12px 16px;
+    font-size: 14px;
   }
 
   .song-card__cta svg {
-    left: 12px;
-    width: 14px;
-    height: 14px;
+    left: 20px;
+    width: 16px;
+    height: 16px;
   }
 
-  .song-card__platforms-label {
-    display: none;
+  .song-card__platforms {
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(216, 178, 92, 0.18);
   }
 
   .song-card__platforms-icons {
-    gap: 6px 10px;
+    gap: 8px;
   }
 
-
   .song-card__badge {
-    top: 6px;
-    left: 6px;
-    padding: 3px 9px;
-    font-size: 10px;
+    top: 10px;
+    left: 10px;
+    padding: 4px 12px;
+    font-size: 11px;
   }
 }
 
 /* Desktop/tablet: tarjetas horizontales (portada a la izquierda, texto a
    la derecha) para aprovechar el ancho y no dejar tanto vacío a los lados.
-   En celular se mantienen las tarjetas verticales de 2 columnas de arriba. */
+   En celular van verticales, una debajo de la otra (bloque de arriba). */
 @media (min-width: 701px) {
   .disco2 {
     width: min(1040px, 100%);
