@@ -57,7 +57,7 @@ const SPECIAL_EPISODES = ['halloween' => 'Halloween'];
 // Temporada 2: la numeración vuelve a empezar en 1, así que sus botones se
 // llaman 'episodio_t2_N' (ver buildEpisodeTile en index.html). Sumar acá cada
 // episodio nuevo de la temporada 2 (y su columna en index.php).
-const SEASON2_EPISODE_NUMBERS = [1, 2];
+const SEASON2_EPISODE_NUMBERS = [1, 2, 3];
 
 const YOUTUBE_SUB_BUTTONS = ['social_youtube', 'proximos_episodios_canal', 'footer_babidibu_tv'];
 const ALBUM_BUTTONS = ['escuchar_album', 'social_spotify'];
