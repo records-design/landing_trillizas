@@ -52,6 +52,15 @@ $panelUser = htmlspecialchars($_SESSION['panel_user'] ?? '', ENT_QUOTES);
        en el ancho del panel — en vez de cortarse, se puede deslizar para
        el costado (scroll horizontal) sin romper el resto del layout. */
     .table-scroll { overflow-x: auto; }
+    /* Acordeón de episodios: botones para mostrar/ocultar las columnas de
+       cada temporada en las tablas de conversión (solo es de visualización). */
+    .ep-toggles { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+    .ep-toggles .lbl { font-size: 12px; color: var(--muted); }
+    .ep-toggle { font: inherit; font-size: 12px; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+    .ep-toggle[aria-expanded="true"] { color: var(--text, #fff); border-color: var(--muted); }
+    .ep-toggle::before { content: '▸ '; }
+    .ep-toggle[aria-expanded="true"]::before { content: '▾ '; }
+    .hide-ep-t1 .c-t1, .hide-ep-sp .c-sp, .hide-ep-t2 .c-t2 { display: none; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
     th { color: var(--muted); font-weight: 500; }
@@ -449,6 +458,57 @@ $panelUser = htmlspecialchars($_SESSION['panel_user'] ?? '', ENT_QUOTES);
         `<td class="n">${r.pct_album}%</td>` +
         `<td class="n">${r.pct_youtube}%</td>` +
         `<td class="n">${r.pct_sub}%</td>`);
+      // Acordeón de episodios: marca cada columna según su temporada
+      // (por el texto del encabezado) y arma los botones. Por defecto la
+      // Temporada 1 queda cerrada para que la tabla no se vea amontonada.
+      (function () {
+        const root = document.body;
+        if (!root.dataset.epInit) {
+          root.dataset.epInit = '1';
+          root.classList.add('hide-ep-t1');
+        }
+        ['tblSourceConversion', 'tblPaidOrganicConversion', 'tblNewReturningConversion'].forEach((id) => {
+          const table = $(id);
+          const ths = Array.from(table.querySelectorAll('thead th'));
+          const groups = ths.map((th) => {
+            const t = th.textContent;
+            if (/Halloween/i.test(t)) return 'sp';
+            if (/T2/.test(t)) return 't2';
+            if (/cap\.\s*\d/i.test(t)) return 't1';
+            return '';
+          });
+          ths.forEach((th, i) => { if (groups[i]) th.classList.add('c-' + groups[i]); });
+          table.querySelectorAll('tbody tr').forEach((tr) => {
+            Array.from(tr.children).forEach((td, i) => { if (groups[i] && !td.hasAttribute('colspan')) td.classList.add('c-' + groups[i]); });
+          });
+          const wrap = table.closest('.table-scroll');
+          if (wrap && !wrap.previousElementSibling?.classList.contains('ep-toggles')) {
+            const bar = document.createElement('div');
+            bar.className = 'ep-toggles';
+            bar.innerHTML = '<span class="lbl">Ver episodios:</span>';
+            [['t1', 'Temporada 1'], ['sp', 'Especial Halloween'], ['t2', 'Temporada 2']].forEach(([g, label]) => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'ep-toggle';
+              b.dataset.g = g;
+              b.textContent = label;
+              b.addEventListener('click', () => {
+                root.classList.toggle('hide-ep-' + g);
+                syncEpToggles();
+              });
+              bar.appendChild(b);
+            });
+            wrap.parentNode.insertBefore(bar, wrap);
+          }
+        });
+        function syncEpToggles() {
+          document.querySelectorAll('.ep-toggle').forEach((b) => {
+            b.setAttribute('aria-expanded', root.classList.contains('hide-ep-' + b.dataset.g) ? 'false' : 'true');
+          });
+        }
+        syncEpToggles();
+      })();
+
       rows('tblSubsOverlap', d.subs_overlap, (r) =>
         `<td>${r.tipo}</td><td class="n">${fmt(r.solo_canal)}</td>` +
         `<td class="n">${fmt(r.solo_newsletter)}</td>` +
