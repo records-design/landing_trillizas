@@ -52,15 +52,15 @@ $panelUser = htmlspecialchars($_SESSION['panel_user'] ?? '', ENT_QUOTES);
        en el ancho del panel — en vez de cortarse, se puede deslizar para
        el costado (scroll horizontal) sin romper el resto del layout. */
     .table-scroll { overflow-x: auto; }
-    /* Acordeón de episodios: botones para mostrar/ocultar las columnas de
-       cada temporada en las tablas de conversión (solo es de visualización). */
+    /* Acordeón de episodios: cada temporada es una columna resumen
+       ("% vio T2") y un botón que despliega sus episodios uno por uno. */
     .ep-toggles { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
     .ep-toggles .lbl { font-size: 12px; color: var(--muted); }
     .ep-toggle { font: inherit; font-size: 12px; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
-    .ep-toggle[aria-expanded="true"] { color: var(--text, #fff); border-color: var(--muted); }
+    .ep-toggle[aria-expanded="true"] { color: var(--text); border-color: var(--muted); }
     .ep-toggle::before { content: '▸ '; }
     .ep-toggle[aria-expanded="true"]::before { content: '▾ '; }
-    .hide-ep-t1 .c-t1, .hide-ep-sp .c-sp, .hide-ep-t2 .c-t2 { display: none; }
+    td.c-detail, th.c-detail { background: rgba(166,120,255,.07); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
     th { color: var(--muted); font-weight: 500; }
@@ -125,7 +125,7 @@ $panelUser = htmlspecialchars($_SESSION['panel_user'] ?? '', ENT_QUOTES);
         <h2>Fuentes por conversión</h2>
         <div class="table-scroll">
         <table id="tblSourceConversion">
-          <thead><tr><th>Fuente</th><th class="n">Visitas</th><th class="n">% vio cap. 1</th><th class="n">% vio cap. 2</th><th class="n">% vio cap. 3</th><th class="n">% vio cap. 4</th><th class="n">% vio cap. 5</th><th class="n">% vio cap. 6</th><th class="n">% vio cap. 7</th><th class="n">% vio Halloween</th><th class="n">% vio T2 cap. 1</th><th class="n">% vio T2 cap. 2</th><th class="n">% vio T2 cap. 3</th><th class="n">% vio 2+ caps</th><th class="n">% escuchó el álbum</th><th class="n">% canal YouTube</th><th class="n">% newsletter</th></tr></thead>
+          <thead></thead>
           <tbody></tbody>
         </table>
         </div>
@@ -140,7 +140,7 @@ $panelUser = htmlspecialchars($_SESSION['panel_user'] ?? '', ENT_QUOTES);
         <p class="muted">"Pagado": vino de un anuncio real (Meta o Google Ads, con su click id). "Orgánico": cualquier otro ingreso (bio, historias, QR, directo, etc.), sin importar cuántas fuentes distintas tenga.</p>
         <div class="table-scroll">
         <table id="tblPaidOrganicConversion" style="margin-top:14px">
-          <thead><tr><th>Tipo</th><th class="n">Visitas</th><th class="n">% cap. 1</th><th class="n">% cap. 2</th><th class="n">% cap. 3</th><th class="n">% cap. 4</th><th class="n">% cap. 5</th><th class="n">% cap. 6</th><th class="n">% cap. 7</th><th class="n">% Halloween</th><th class="n">% T2 cap. 1</th><th class="n">% T2 cap. 2</th><th class="n">% T2 cap. 3</th><th class="n">% 2+ caps</th><th class="n">% álbum</th><th class="n">% canal</th><th class="n">% newsletter</th></tr></thead>
+          <thead></thead>
           <tbody></tbody>
         </table>
         </div>
@@ -164,7 +164,7 @@ $panelUser = htmlspecialchars($_SESSION['panel_user'] ?? '', ENT_QUOTES);
         <p class="muted">"Nuevo": es la primera vez que esa persona entra a la web. "Recurrente": ya había entrado antes (por ejemplo, volvió por un anuncio de remarketing).</p>
         <div class="table-scroll">
         <table id="tblNewReturningConversion" style="margin-top:14px">
-          <thead><tr><th>Tipo</th><th class="n">Visitas</th><th class="n">% cap. 1</th><th class="n">% cap. 2</th><th class="n">% cap. 3</th><th class="n">% cap. 4</th><th class="n">% cap. 5</th><th class="n">% cap. 6</th><th class="n">% cap. 7</th><th class="n">% Halloween</th><th class="n">% T2 cap. 1</th><th class="n">% T2 cap. 2</th><th class="n">% T2 cap. 3</th><th class="n">% 2+ caps</th><th class="n">% álbum</th><th class="n">% canal</th><th class="n">% newsletter</th></tr></thead>
+          <thead></thead>
           <tbody></tbody>
         </table>
         </div>
@@ -203,6 +203,49 @@ $panelUser = htmlspecialchars($_SESSION['panel_user'] ?? '', ENT_QUOTES);
           <tbody></tbody>
         </table>
         <p class="muted" id="bothClicksNote"></p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>Ranking de episodios y canciones</h2>
+        <div class="table-scroll">
+        <table id="tblContentRanking">
+          <thead><tr><th>Contenido</th><th class="n">Personas que lo tocaron</th><th class="n">% de las visitas</th><th class="n">Tardaron en tocarlo</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        </div>
+        <p class="muted">Personas distintas que tocaron cada episodio o canción en el período elegido. Sirve para ver qué contenido engancha más, y cómo rinde cada episodio nuevo frente a los anteriores.</p>
+      </div>
+      <div class="panel">
+        <h2>Conversión por dispositivo</h2>
+        <div class="table-scroll">
+        <table id="tblDeviceConversion">
+          <thead><tr><th>Dispositivo</th><th class="n">Visitas</th><th class="n">% tocó algún objetivo</th><th class="n">% dejó el mail</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        </div>
+        <p class="muted">"Objetivo" = ver un episodio, escuchar el álbum o una canción, o sumarse al canal. Si el celular convierte mucho menos que la compu, hay algo para mejorar en la versión mobile.</p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>¿Cuándo entra la gente?</h2>
+        <div class="table-scroll">
+        <table id="tblByDow"><thead><tr><th>Día</th><th class="n">Visitas</th><th class="n">%</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="table-scroll" style="margin-top:14px">
+        <table id="tblByHour"><thead><tr><th>Franja horaria</th><th class="n">Visitas</th><th class="n">%</th></tr></thead><tbody></tbody></table>
+        </div>
+        <p class="muted">En tu hora local. Sirve para elegir cuándo publicar o programar los anuncios.</p>
+      </div>
+      <div class="panel">
+        <h2>Tendencia semanal</h2>
+        <div class="table-scroll">
+        <table id="tblWeekly"><thead><tr><th>Semana desde</th><th class="n">Visitas</th><th class="n">Mails dejados</th><th class="n">vs. semana anterior</th></tr></thead><tbody></tbody></table>
+        </div>
+        <p class="muted">Visitas y suscripciones por semana (lunes a domingo): muestra si el proyecto crece, se estanca o cae con el tiempo.</p>
       </div>
     </div>
 
@@ -265,13 +308,75 @@ $panelUser = htmlspecialchars($_SESSION['panel_user'] ?? '', ENT_QUOTES);
       $('to').value = to.toISOString().slice(0, 10);
     }
 
+    // Tablas de conversión por episodio. Los encabezados y columnas salen de
+    // los datos (data.php): al sumar un episodio o una temporada nueva allá,
+    // aparece solo acá. Cada temporada = columna resumen (% que vio al menos un
+    // episodio) + botón para desplegar los episodios individuales.
+    const epOpen = {}; // temporada/grupo -> desplegado?
+    function epGroupOf(ep) { return ep.label ? 'sp' : String(ep.season || 1); }
+    function renderConversionTable(id, data, long, nameFn, pctClassFn) {
+      const table = $(id);
+      const tb = table.querySelector('tbody');
+      const pre = long ? '% vio ' : '% ';
+      if (!data.length) { table.querySelector('thead').innerHTML = ''; tb.innerHTML = '<tr><td colspan="9" class="muted">Sin datos</td></tr>'; return; }
+      const eps = data[0].episodios || [];
+      const seasons = (data[0].temporadas || []).map((t) => String(t.season));
+      // Orden de columnas: T1 (resumen + caps), especiales, T2, T3...
+      const order = ['1', 'sp', ...seasons.filter((x) => x !== '1')];
+      const cols = []; // {group, kind:'sum'|'ep', head, get(r)}
+      order.forEach((g) => {
+        if (g === 'sp') {
+          eps.forEach((ep, i) => { if (epGroupOf(ep) === 'sp') cols.push({ group: 'sp', kind: 'one', head: pre + ep.label, get: (r) => r.episodios[i].pct }); });
+          return;
+        }
+        if (!seasons.includes(g)) return;
+        cols.push({ group: g, kind: 'sum', head: pre + 'T' + g, get: (r) => (r.temporadas.find((t) => String(t.season) === g) || {}).pct || 0 });
+        eps.forEach((ep, i) => { if (epGroupOf(ep) === g) cols.push({ group: g, kind: 'ep', head: pre + 'T' + g + ' cap. ' + ep.n, get: (r) => r.episodios[i].pct }); });
+      });
+      const cell = (cls, pc, v) => `<td class="n ${cls}"${pc}>${v}%</td>`;
+      table.querySelector('thead').innerHTML = '<tr><th>' + (long ? 'Fuente' : 'Tipo') + '</th><th class="n">Visitas</th>' +
+        cols.map((c) => `<th class="n${c.kind === 'ep' ? ' c-detail g-' + c.group : ''}">${c.head}</th>`).join('') +
+        `<th class="n">${long ? '% vio 2+ caps' : '% 2+ caps'}</th><th class="n">${long ? '% escuchó el álbum' : '% álbum'}</th><th class="n">${long ? '% canal YouTube' : '% canal'}</th><th class="n">% newsletter</th></tr>`;
+      tb.innerHTML = '';
+      data.forEach((r) => {
+        const pc = pctClassFn(r);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${nameFn(r)}</td><td class="n">${fmt(r.visitas)}</td>` +
+          cols.map((c) => cell(c.kind === 'ep' ? 'c-detail g-' + c.group : '', pc, c.get(r))).join('') +
+          cell('', pc, r.pct_2_mas_caps) + cell('', pc, r.pct_album) + cell('', pc, r.pct_youtube) + cell('', pc, r.pct_sub);
+        tb.appendChild(tr);
+      });
+      // Botones del acordeón (uno por temporada)
+      const wrap = table.closest('.table-scroll');
+      let bar = wrap.previousElementSibling;
+      if (!bar || !bar.classList.contains('ep-toggles')) {
+        bar = document.createElement('div');
+        bar.className = 'ep-toggles';
+        wrap.parentNode.insertBefore(bar, wrap);
+      }
+      bar.innerHTML = '<span class="lbl">Ver episodio por episodio:</span>' +
+        seasons.map((g) => `<button type="button" class="ep-toggle" data-g="${g}" aria-expanded="${epOpen[g] ? 'true' : 'false'}">Temporada ${g}</button>`).join('');
+      bar.querySelectorAll('.ep-toggle').forEach((b) => b.addEventListener('click', () => {
+        epOpen[b.dataset.g] = !epOpen[b.dataset.g];
+        applyEpVisibility();
+      }));
+      applyEpVisibility();
+    }
+    function applyEpVisibility() {
+      document.querySelectorAll('.c-detail').forEach((el) => {
+        const g = (el.className.match(/g-(\w+)/) || [])[1];
+        el.style.display = epOpen[g] ? '' : 'none';
+      });
+      document.querySelectorAll('.ep-toggle').forEach((b) => b.setAttribute('aria-expanded', epOpen[b.dataset.g] ? 'true' : 'false'));
+    }
+
     function rows(tblId, data, cols) {
       const tb = $(tblId).querySelector('tbody');
       tb.innerHTML = '';
       if (!data.length) { tb.innerHTML = '<tr><td colspan="9" class="muted">Sin datos</td></tr>'; return; }
-      data.forEach((d) => {
+      data.forEach((d, i) => {
         const tr = document.createElement('tr');
-        tr.innerHTML = cols(d);
+        tr.innerHTML = cols(d, i);
         tb.appendChild(tr);
       });
     }
@@ -427,87 +532,12 @@ $panelUser = htmlspecialchars($_SESSION['panel_user'] ?? '', ENT_QUOTES);
       }).join('');
 
       // Tablas
-      // Arma las columnas "% cap. N" a partir de r.episodios (se ajusta
-      // solo si el día de mañana se agrega o saca un episodio, sin tocar
-      // este código — ver EPISODE_NUMBERS en data.php).
-      const epCols = (r, pctClass = '') => (r.episodios || [])
-        .map((ep) => `<td class="n"${pctClass}>${ep.pct}%</td>`).join('');
-
       rows('tblCountries', d.countries, r => `<td>${r.country}</td><td class="n">${fmt(+r.n)}</td>`);
-      rows('tblSourceConversion', d.source_conversion, (r) => {
-        const pctClass = r.confiable ? '' : ' style="opacity:.45"';
-        const note = r.confiable ? '' : ' <span class="muted">(pocos datos todavía)</span>';
-        return `<td>${prettySource(r.src)}${note}</td><td class="n">${fmt(r.visitas)}</td>` +
-          epCols(r, pctClass) +
-          `<td class="n"${pctClass}>${r.pct_2_mas_caps}%</td>` +
-          `<td class="n"${pctClass}>${r.pct_album}%</td>` +
-          `<td class="n"${pctClass}>${r.pct_youtube}%</td>` +
-          `<td class="n"${pctClass}>${r.pct_sub}%</td>`;
-      });
-      rows('tblNewReturningConversion', d.new_vs_returning_conversion, (r) =>
-        `<td>${r.tipo}</td><td class="n">${fmt(r.visitas)}</td>` +
-        epCols(r) +
-        `<td class="n">${r.pct_2_mas_caps}%</td>` +
-        `<td class="n">${r.pct_album}%</td>` +
-        `<td class="n">${r.pct_youtube}%</td>` +
-        `<td class="n">${r.pct_sub}%</td>`);
-      rows('tblPaidOrganicConversion', d.paid_vs_organic_conversion, (r) =>
-        `<td>${r.tipo}</td><td class="n">${fmt(r.visitas)}</td>` +
-        epCols(r) +
-        `<td class="n">${r.pct_2_mas_caps}%</td>` +
-        `<td class="n">${r.pct_album}%</td>` +
-        `<td class="n">${r.pct_youtube}%</td>` +
-        `<td class="n">${r.pct_sub}%</td>`);
-      // Acordeón de episodios: marca cada columna según su temporada
-      // (por el texto del encabezado) y arma los botones. Por defecto la
-      // Temporada 1 queda cerrada para que la tabla no se vea amontonada.
-      (function () {
-        const root = document.body;
-        if (!root.dataset.epInit) {
-          root.dataset.epInit = '1';
-          root.classList.add('hide-ep-t1');
-        }
-        ['tblSourceConversion', 'tblPaidOrganicConversion', 'tblNewReturningConversion'].forEach((id) => {
-          const table = $(id);
-          const ths = Array.from(table.querySelectorAll('thead th'));
-          const groups = ths.map((th) => {
-            const t = th.textContent;
-            if (/Halloween/i.test(t)) return 'sp';
-            if (/T2/.test(t)) return 't2';
-            if (/cap\.\s*\d/i.test(t)) return 't1';
-            return '';
-          });
-          ths.forEach((th, i) => { if (groups[i]) th.classList.add('c-' + groups[i]); });
-          table.querySelectorAll('tbody tr').forEach((tr) => {
-            Array.from(tr.children).forEach((td, i) => { if (groups[i] && !td.hasAttribute('colspan')) td.classList.add('c-' + groups[i]); });
-          });
-          const wrap = table.closest('.table-scroll');
-          if (wrap && !wrap.previousElementSibling?.classList.contains('ep-toggles')) {
-            const bar = document.createElement('div');
-            bar.className = 'ep-toggles';
-            bar.innerHTML = '<span class="lbl">Ver episodios:</span>';
-            [['t1', 'Temporada 1'], ['sp', 'Especial Halloween'], ['t2', 'Temporada 2']].forEach(([g, label]) => {
-              const b = document.createElement('button');
-              b.type = 'button';
-              b.className = 'ep-toggle';
-              b.dataset.g = g;
-              b.textContent = label;
-              b.addEventListener('click', () => {
-                root.classList.toggle('hide-ep-' + g);
-                syncEpToggles();
-              });
-              bar.appendChild(b);
-            });
-            wrap.parentNode.insertBefore(bar, wrap);
-          }
-        });
-        function syncEpToggles() {
-          document.querySelectorAll('.ep-toggle').forEach((b) => {
-            b.setAttribute('aria-expanded', root.classList.contains('hide-ep-' + b.dataset.g) ? 'false' : 'true');
-          });
-        }
-        syncEpToggles();
-      })();
+      renderConversionTable('tblSourceConversion', d.source_conversion, true,
+        (r) => `${prettySource(r.src)}${r.confiable ? '' : ' <span class="muted">(pocos datos todavía)</span>'}`,
+        (r) => r.confiable ? '' : ' style="opacity:.45"');
+      renderConversionTable('tblNewReturningConversion', d.new_vs_returning_conversion, false, (r) => r.tipo, () => '');
+      renderConversionTable('tblPaidOrganicConversion', d.paid_vs_organic_conversion, false, (r) => r.tipo, () => '');
 
       rows('tblSubsOverlap', d.subs_overlap, (r) =>
         `<td>${r.tipo}</td><td class="n">${fmt(r.solo_canal)}</td>` +
@@ -525,6 +555,43 @@ $panelUser = htmlspecialchars($_SESSION['panel_user'] ?? '', ENT_QUOTES);
       };
       rows('tblButtonInterest', d.button_interest, r =>
         `<td>${buttonLabel[r.button] ?? r.button}</td><td>${r.tipo}</td><td class="n">${r.pct_visitantes}%</td><td class="n">${fmtDwell(r.avg_dwell_ms)}</td>`);
+
+      // Medición extra
+      const contentLabel = (b) => {
+        let m;
+        if ((m = b.match(/^episodio_(\d+)$/))) return `Temporada 1 · Episodio ${m[1]}`;
+        if ((m = b.match(/^episodio_t(\d+)_(\d+)$/))) return `Temporada ${m[1]} · Episodio ${m[2]}`;
+        if ((m = b.match(/^episodio_especial_(.+)$/))) return `Especial ${m[1].replace(/_/g, ' ')}`;
+        if ((m = b.match(/^tema_(.+)$/))) return `Canción: ${m[1].replace(/_/g, ' ')}`;
+        return b;
+      };
+      const visitsTotal = d.funnel.visits || 0;
+      const pctV = (n, t) => (t ? (n / t * 100).toFixed(1) : '0') + '%';
+      rows('tblContentRanking', d.content_ranking || [], (r) =>
+        `<td>${contentLabel(r.button)}</td><td class="n">${fmt(+r.personas)}</td><td class="n">${pctV(+r.personas, visitsTotal)}</td><td class="n">${r.dwell_ms ? fmtDwell(+r.dwell_ms) : '–'}</td>`);
+      rows('tblDeviceConversion', d.device_conversion || [], (r) =>
+        `<td>${({ mobile: 'Celular', desktop: 'Computadora', tablet: 'Tablet' })[r.device] || r.device}</td><td class="n">${fmt(+r.visitas)}</td><td class="n">${pctV(+r.con_objetivo, +r.visitas)}</td><td class="n">${pctV(+r.con_mail, +r.visitas)}</td>`);
+      (function () {
+        const shift = -new Date().getTimezoneOffset() / 60; // UTC -> hora local
+        const dows = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+        const byDow = new Array(7).fill(0), byBand = new Array(4).fill(0);
+        let total = 0;
+        (d.visits_by_dow_hour || []).forEach((r) => {
+          const hLocal = +r.h + shift;
+          const day = (((+r.dow - 1 + Math.floor(hLocal / 24)) % 7) + 7) % 7;
+          const h = ((Math.floor(hLocal) % 24) + 24) % 24;
+          byDow[day] += +r.n; byBand[Math.floor(h / 6)] += +r.n; total += +r.n;
+        });
+        const dayRows = [1, 2, 3, 4, 5, 6, 0].map((i) => ({ k: dows[i], n: byDow[i] }));
+        const bands = ['Madrugada (0 a 6 h)', 'Mañana (6 a 12 h)', 'Tarde (12 a 18 h)', 'Noche (18 a 24 h)'].map((k, i) => ({ k, n: byBand[i] }));
+        rows('tblByDow', dayRows, (r) => `<td>${r.k}</td><td class="n">${fmt(r.n)}</td><td class="n">${pctV(r.n, total)}</td>`);
+        rows('tblByHour', bands, (r) => `<td>${r.k}</td><td class="n">${fmt(r.n)}</td><td class="n">${pctV(r.n, total)}</td>`);
+      })();
+      rows('tblWeekly', d.weekly || [], (r, i) => {
+        const prev = i ? d.weekly[i - 1].visitas : null;
+        const diff = prev ? ((r.visitas - prev) / prev * 100) : null;
+        return `<td>${r.desde}</td><td class="n">${fmt(r.visitas)}</td><td class="n">${fmt(r.mails)}</td><td class="n">${diff === null ? '–' : (diff > 0 ? '+' : '') + diff.toFixed(0) + '%'}</td>`;
+      });
 
       // Cruce interés musical <-> suscripción, separado por pagado/orgánico
       const pctSubs = (subs, clicks) => clicks ? (subs / clicks * 100).toFixed(1) : '0.0';

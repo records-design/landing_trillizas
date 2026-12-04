@@ -54,10 +54,12 @@ const EPISODE_NUMBERS = [1, 2, 3, 4, 5, 6, 7];
 // (y su columna en las 3 tablas de conversión de index.php) cuando salga otro.
 const SPECIAL_EPISODES = ['halloween' => 'Halloween'];
 
-// Temporada 2: la numeración vuelve a empezar en 1, así que sus botones se
-// llaman 'episodio_t2_N' (ver buildEpisodeTile en index.html). Sumar acá cada
-// episodio nuevo de la temporada 2 (y su columna en index.php).
-const SEASON2_EPISODE_NUMBERS = [1, 2, 3];
+// Temporadas 2 en adelante: temporada => números de episodio publicados. La
+// numeración vuelve a empezar en 1 en cada temporada, así que sus botones se
+// llaman 'episodio_t<T>_<N>' (ver buildEpisodeTile en index.html). Para un
+// episodio nuevo, sumar el número acá. Para la temporada 3, agregar
+// 3 => [1] (el panel arma solo la columna resumen y el botón de la temporada).
+const EXTRA_SEASONS = [2 => [1, 2, 3]];
 
 const YOUTUBE_SUB_BUTTONS = ['social_youtube', 'proximos_episodios_canal', 'footer_babidibu_tv'];
 const ALBUM_BUTTONS = ['escuchar_album', 'social_spotify'];
@@ -334,14 +336,25 @@ function conversionBreakdown($pdo, $dimSql, $dimAlias, $cond, $condParam, $range
     // key = sufijo de las columnas SQL, button = botón que lo trackea.
     $epDefs = [];
     foreach (EPISODE_NUMBERS as $n) {
-        $epDefs[] = ['key' => "ep$n", 'button' => "episodio_$n", 'n' => $n];
+        $epDefs[] = ['key' => "ep$n", 'button' => "episodio_$n", 'n' => $n, 'season' => 1];
     }
     foreach (SPECIAL_EPISODES as $slug => $label) {
         $epDefs[] = ['key' => "sp_$slug", 'button' => "episodio_especial_$slug", 'label' => $label];
     }
-    foreach (SEASON2_EPISODE_NUMBERS as $n) {
-        $epDefs[] = ['key' => "t2ep$n", 'button' => "episodio_t2_$n", 'n' => $n, 'season' => 2];
+    foreach (EXTRA_SEASONS as $season => $nums) {
+        foreach ($nums as $n) {
+            $epDefs[] = ['key' => "t{$season}ep$n", 'button' => "episodio_t{$season}_$n", 'n' => $n, 'season' => $season];
+        }
     }
+    // Resumen por temporada: gente que vio AL MENOS un episodio de esa temporada.
+    $seasonKeys = [];
+    foreach ($epDefs as $d) {
+        if (isset($d['season'])) $seasonKeys[$d['season']][] = "has_{$d['key']}";
+    }
+    $seasonCols = implode(",\n            ", array_map(
+        fn($s) => "SUM(CASE WHEN (" . implode(' + ', $seasonKeys[$s]) . ") > 0 THEN 1 ELSE 0 END) con_season_$s",
+        array_keys($seasonKeys)
+    ));
     $epCols = implode(",\n            ", array_map(
         fn($d) => "SUM(has_{$d['key']}) con_{$d['key']}",
         $epDefs
@@ -357,6 +370,7 @@ function conversionBreakdown($pdo, $dimSql, $dimAlias, $cond, $condParam, $range
             dim AS `$dimAlias`,
             COUNT(*) visitas,
             $epCols,
+            $seasonCols,
             SUM(CASE WHEN ($epSum) >= 2 THEN 1 ELSE 0 END) con_2_mas_caps,
             SUM(has_album) con_album,
             SUM(has_youtube) con_youtube,
@@ -387,6 +401,11 @@ function conversionBreakdown($pdo, $dimSql, $dimAlias, $cond, $condParam, $range
         $r['pct_sub'] = $r['visitas'] ? round($r['suscripciones'] / $r['visitas'] * 100, 1) : 0;
         $r['con_2_mas_caps'] = (int) $r['con_2_mas_caps'];
         $r['pct_2_mas_caps'] = $r['visitas'] ? round($r['con_2_mas_caps'] / $r['visitas'] * 100, 1) : 0;
+        $r['temporadas'] = [];
+        foreach (array_keys($seasonKeys) as $sn) {
+            $c = (int) $r["con_season_$sn"];
+            $r['temporadas'][] = ['season' => $sn, 'pct' => $r['visitas'] ? round($c / $r['visitas'] * 100, 1) : 0];
+        }
         $r['episodios'] = [];
         foreach ($epDefs as $d) {
             $con = (int) $r["con_{$d['key']}"];
@@ -396,7 +415,7 @@ function conversionBreakdown($pdo, $dimSql, $dimAlias, $cond, $condParam, $range
             ];
             if (isset($d['n'])) {
                 $entry['n'] = $d['n'];
-                if (isset($d['season'])) $entry['season'] = $d['season'];
+                $entry['season'] = $d['season'];
             } else {
                 $entry['label'] = $d['label'];
             }
@@ -671,6 +690,59 @@ $sourcesList = array_map(function ($r) {
 }, $sourcesAll);
 
 // ------------------------------------------------------------
+// Medición extra (se suma al panel sin tocar lo anterior)
+// ------------------------------------------------------------
+// 1) Ranking de contenido: cuántas personas distintas tocaron cada episodio
+//    o canción (+ cuánto tardaron en promedio en tocarlo).
+$contentRanking = q($pdo,
+    "SELECT button, COUNT(DISTINCT session_id) personas, ROUND(AVG(dwell_ms)) dwell_ms
+     FROM events
+     WHERE event_name='click' AND button IS NOT NULL
+       AND button REGEXP '^(episodio_([0-9]+|t[0-9]+_[0-9]+|especial_[a-z0-9_]+)|tema_[a-z0-9_]+)$'
+       AND created_at BETWEEN ? AND ?{$adEventsCond}
+     GROUP BY button ORDER BY personas DESC",
+    array_merge($range, $adEventsParam));
+
+// 2) Conversión por dispositivo: de cada 100 visitas, cuántas tocaron algún
+//    objetivo y cuántas dejaron el mail.
+$deviceConversion = q($pdo,
+    "SELECT COALESCE(device_type,'?') device,
+            COUNT(*) visitas,
+            SUM(CASE WHEN g.sid IS NOT NULL THEN 1 ELSE 0 END) con_objetivo,
+            SUM(CASE WHEN sb.sub_sid IS NOT NULL THEN 1 ELSE 0 END) con_mail
+     FROM sessions
+     LEFT JOIN (SELECT DISTINCT session_id sid FROM events
+                WHERE event_name='click' AND (" . GOAL_BUTTONS_SQL . ")) g ON g.sid = sessions.session_id
+     LEFT JOIN (SELECT DISTINCT session_id sub_sid FROM subscribers WHERE session_id IS NOT NULL) sb ON sb.sub_sid = sessions.session_id
+     WHERE first_seen BETWEEN ? AND ?{$adSessionsCond}
+     GROUP BY device ORDER BY visitas DESC",
+    array_merge($range, $adSessionsParam));
+
+// 3) Cuándo entra la gente: visitas por día de la semana y hora (en UTC;
+//    el panel lo pasa a la hora local de quien lo mira).
+$visitsByDowHour = q($pdo,
+    "SELECT DAYOFWEEK(first_seen) dow, HOUR(first_seen) h, COUNT(*) n
+     FROM sessions WHERE first_seen BETWEEN ? AND ?{$adSessionsCond}
+     GROUP BY dow, h",
+    array_merge($range, $adSessionsParam));
+
+// 4) Tendencia semanal: visitas y mails por semana (lunes a domingo).
+$weeklyVisits = q($pdo,
+    "SELECT YEARWEEK(first_seen,3) wk, MIN(DATE(first_seen)) desde, COUNT(*) visitas
+     FROM sessions WHERE first_seen BETWEEN ? AND ?{$adSessionsCond}
+     GROUP BY wk ORDER BY wk",
+    array_merge($range, $adSessionsParam));
+$weeklySubs = q($pdo,
+    "SELECT YEARWEEK(created_at,3) wk, COUNT(*) n FROM subscribers
+     WHERE created_at BETWEEN ? AND ?{$subsCond} GROUP BY wk",
+    array_merge($range, $subsParam));
+$subsByWk = [];
+foreach ($weeklySubs as $w) $subsByWk[$w['wk']] = (int) $w['n'];
+$weekly = array_map(fn($w) => [
+    'desde' => $w['desde'], 'visitas' => (int) $w['visitas'], 'mails' => $subsByWk[$w['wk']] ?? 0,
+], $weeklyVisits);
+
+// ------------------------------------------------------------
 // Respuesta
 // ------------------------------------------------------------
 echo json_encode([
@@ -718,4 +790,8 @@ echo json_encode([
     'button_interest'  => $buttonInterest,
     'music_engagement' => $musicEngagement,
     'page_engagement'  => $pageEngagement,
+    'content_ranking'  => $contentRanking,
+    'device_conversion' => $deviceConversion,
+    'visits_by_dow_hour' => $visitsByDowHour,
+    'weekly'           => $weekly,
 ], JSON_UNESCAPED_UNICODE);
