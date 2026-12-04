@@ -172,7 +172,7 @@
   />
 
   <!-- CSS -->
-  <link rel="stylesheet" href="style.css?v=20261130music5" />
+  <link rel="stylesheet" href="style.css?v=20261204nuevo1" />
 </head>
 
 <body class="has-sections">
@@ -1226,6 +1226,9 @@
       }
     ];
 
+    // El episodio más nuevo (el último de la lista) lleva la etiqueta "Nuevo".
+    var newestEpisode = null;
+
     function buildEpisodeTile(ep) {
       var a = document.createElement('a');
       a.className = 'episode-tile';
@@ -1274,6 +1277,9 @@
       var thumbHtml = ep.thumbnail
         ? '<img src="' + ep.thumbnail + '" alt="" loading="lazy" />'
         : playIconHtml;
+      if (ep === newestEpisode) {
+        thumbHtml += '<span class="episode-tile__badge">Nuevo</span>';
+      }
 
       var episodeNum = ep.episode < 10 ? '0' + ep.episode : String(ep.episode);
       var numberLabel = isSpecial ? 'Episodio especial' : 'Episodio ' + episodeNum;
@@ -1377,6 +1383,7 @@
     }
 
     function renderEpisodes(list) {
+      newestEpisode = list && list.length ? list[list.length - 1] : null;
       var seasons = {};
       list.forEach(function (ep) { seasons[ep.season || 1] = true; });
       if (Object.keys(seasons).length > 1) {
