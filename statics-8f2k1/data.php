@@ -52,14 +52,14 @@ const EPISODE_NUMBERS = [1, 2, 3, 4, 5, 6, 7];
 // Episodios especiales (sin número, ej. Halloween): slug => nombre. El slug es
 // el del botón 'episodio_especial_<slug>' en la landing. Agregar uno nuevo acá
 // (y su columna en las 3 tablas de conversión de index.php) cuando salga otro.
-const SPECIAL_EPISODES = ['halloween' => 'Halloween'];
+const SPECIAL_EPISODES = ['halloween' => 'Halloween', 'navidad' => 'Navidad'];
 
 // Temporadas 2 en adelante: temporada => números de episodio publicados. La
 // numeración vuelve a empezar en 1 en cada temporada, así que sus botones se
 // llaman 'episodio_t<T>_<N>' (ver buildEpisodeTile en index.html). Para un
 // episodio nuevo, sumar el número acá. Para la temporada 3, agregar
 // 3 => [1] (el panel arma solo la columna resumen y el botón de la temporada).
-const EXTRA_SEASONS = [2 => [1, 2, 3]];
+const EXTRA_SEASONS = [2 => [1, 2, 3, 4]];
 
 const YOUTUBE_SUB_BUTTONS = ['social_youtube', 'proximos_episodios_canal', 'footer_babidibu_tv'];
 const ALBUM_BUTTONS = ['escuchar_album', 'social_spotify'];
