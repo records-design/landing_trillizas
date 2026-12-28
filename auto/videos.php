@@ -30,7 +30,7 @@ function canciones() {
         $fecha = $a['release_date'] ?? '';
         if (($a['record_type'] ?? '') !== 'single' || $fecha < CANCIONES_DESDE || $fecha > date('Y-m-d')) continue;
         $nombre = trim(preg_replace('/\s*[\(\[][^\)\]]*[\)\]]/u', '', $a['title']));
-        $lista[(string) $a['id']] = ['title' => $nombre, 'thumbnail' => $a['cover_big'], 'published' => $fecha];
+        $lista[(string) $a['id']] = ['title' => $nombre, 'thumbnail' => $a['cover_xl'], 'published' => $fecha];
     }
     return $lista;
 }
