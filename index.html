@@ -1367,17 +1367,18 @@
         var s = ep.season || 1;
         (bySeason[s] = bySeason[s] || []).push(ep);
       });
-      var seasonNumbers = Object.keys(bySeason).map(Number).sort(function (a, b) { return a - b; });
+      // La temporada en curso (la más alta) va arriba, con lo más nuevo primero.
+      var seasonNumbers = Object.keys(bySeason).map(Number).sort(function (a, b) { return b - a; });
 
       var accordion = document.createElement('div');
       accordion.className = 'season-accordion';
 
       seasonNumbers.forEach(function (seasonNum, i) {
-        var isLast = i === seasonNumbers.length - 1;
+        var isCurrent = i === 0;
 
         var details = document.createElement('details');
         details.className = 'season-block';
-        if (isLast) details.open = true;
+        if (isCurrent) details.open = true;
 
         var summary = document.createElement('summary');
         summary.innerHTML =
@@ -1388,10 +1389,12 @@
 
         var seasonGrid = document.createElement('div');
         seasonGrid.className = 'episodes-grid';
-        bySeason[seasonNum].forEach(function (ep) {
+        // Temporadas terminadas: en orden, del 1 en adelante.
+        var eps = isCurrent ? bySeason[seasonNum].slice().reverse() : bySeason[seasonNum];
+        eps.forEach(function (ep) {
           seasonGrid.appendChild(buildEpisodeTile(ep));
         });
-        if (isLast && soonCard) {
+        if (isCurrent && soonCard) {
           seasonGrid.appendChild(soonCard);
         }
         details.appendChild(seasonGrid);
