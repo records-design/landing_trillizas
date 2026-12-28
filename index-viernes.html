@@ -172,7 +172,7 @@
   />
 
   <!-- CSS -->
-  <link rel="stylesheet" href="style.css?v=20261204nuevo1" />
+  <link rel="stylesheet" href="style.css?v=20261228carrusel1" />
 </head>
 
 <body class="has-sections">
@@ -660,7 +660,11 @@
         </h3>
         <p class="disco2__sub">Cada semana sale un tema nuevo.</p>
       </div>
-      <div class="disco2__grid" id="disco2Grid"></div>
+      <div class="disco2__carousel">
+        <button type="button" class="disco2__arrow disco2__arrow--prev" id="disco2Prev" aria-label="Canciones anteriores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+        <div class="disco2__grid" id="disco2Grid"></div>
+        <button type="button" class="disco2__arrow disco2__arrow--next" id="disco2Next" aria-label="Más canciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+      </div>
     </div>
   </section>
 
@@ -1345,7 +1349,9 @@
     function renderEpisodesAccordion(list) {
       var flatGrid = document.getElementById('episodesGrid');
       if (!flatGrid) return;
-      var soonCard = flatGrid.querySelector('.episode-tile--soon');
+      // Se busca en toda la sección: al volver a armar el acordeón (cuando
+      // llega un video nuevo) la card ya está adentro del anterior.
+      var soonCard = document.querySelector('#serie-section .episode-tile--soon');
 
       var existingAccordion = flatGrid.parentNode.querySelector('.season-accordion');
       if (existingAccordion) existingAccordion.remove();
@@ -1408,6 +1414,40 @@
     }
 
     renderEpisodes(episodes);
+
+    var videosNuevos = fetch('auto/videos.php', { cache: 'no-store' })
+      .then(function (res) { return res.json(); });
+
+    // Videos nuevos del canal (auto/videos.php): se agregan solos al final
+    // de la lista. Lo cargado a mano arriba siempre tiene prioridad. Si el
+    // servidor no responde, la página queda igual que siempre.
+    (function () {
+      function clave(ep) {
+        return ep.special
+          ? 'especial_' + String(ep.title).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          : (ep.season || 1) + '_' + ep.episode;
+      }
+      function textoSeguro(t) {
+        return String(t).replace(/[&<>"]/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+        });
+      }
+      videosNuevos
+        .then(function (data) {
+          var cargados = {};
+          episodes.forEach(function (ep) { cargados[clave(ep)] = true; });
+          var nuevos = (data.episodes || []).filter(function (ep) { return !cargados[clave(ep)]; });
+          if (!nuevos.length) return;
+          nuevos.forEach(function (ep) {
+            ep.title = textoSeguro(ep.title);
+            episodes.push(ep);
+          });
+          renderEpisodes(episodes);
+          var verSerie = document.querySelector('[data-track-button="ver_serie"]');
+          if (verSerie) verSerie.href = nuevos[nuevos.length - 1].youtubeUrl;
+        })
+        .catch(function () {});
+    })();
   </script>
 
   <!-- ================================================
@@ -1426,15 +1466,20 @@
           url: 'https://open.spotify.com/album/3JcPzQChnpF3iY5eNVoQDc'
         },
         {
-          title: 'Si tú tienes muchas ganas',
+          title: 'Si tú tienes muchas ganas de aplaudir',
+          key: 'tema_si_tu_tienes_muchas_ganas',
           cover: 'imagenes/tema_si_tu_tienes_muchas_ganas_web.jpg',
           url: 'https://linktw.in/ebbgmt'
         },
         {
           title: 'Ley de Atracción',
           cover: 'imagenes/tema_ley_de_atraccion_web.jpg',
-          url: 'https://ffm.to/libromagico1',
-          hidden: true // sale el viernes 4/12/2026; ese día sacar esta línea y poner el link real
+          url: 'https://youtu.be/gbqLP3ww5Oc'
+        },
+        {
+          title: 'All I Want For Christmas Is You',
+          cover: 'https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0277fb49ffda8ba8e5d2bb2317',
+          url: 'https://open.spotify.com/track/7muMX7roeps2sUXt2azESH'
         }
       ];
 
@@ -1475,6 +1520,9 @@
           .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
       }
 
+      // La más nueva es la última de la lista y se muestra primera.
+      function pintarCanciones() {
+      grid.innerHTML = '';
       songs.slice().reverse().forEach(function (song, i) {
         var a = document.createElement('a');
         a.className = 'song-card';
@@ -1484,7 +1532,7 @@
         a.setAttribute('aria-label', 'Escuchar ' + song.title);
         a.setAttribute('data-event', 'ListenSong');
         a.setAttribute('data-destination', 'SmartLink');
-        a.setAttribute('data-track-button', 'tema_' + slugify(song.title));
+        a.setAttribute('data-track-button', song.key || 'tema_' + slugify(song.title));
         a.innerHTML =
           '<span class="song-card__cover">' +
           '<img src="' + song.cover + '" alt="Portada de ' + song.title + '" loading="lazy" />' +
@@ -1498,8 +1546,49 @@
           platformsHtml;
         grid.appendChild(a);
       });
+      }
 
+      pintarCanciones();
       wrap.hidden = false;
+
+      // Flechas del carrusel
+      var prev = document.getElementById('disco2Prev');
+      var next = document.getElementById('disco2Next');
+      function estadoFlechas() {
+        var max = grid.scrollWidth - grid.clientWidth - 2;
+        prev.disabled = grid.scrollLeft <= 2;
+        next.disabled = grid.scrollLeft >= max;
+        prev.hidden = next.hidden = max <= 0;
+      }
+      function mover(dir) {
+        var card = grid.querySelector('.song-card');
+        if (!card) return;
+        var gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+        grid.scrollBy({ left: dir * (card.offsetWidth + gap), behavior: 'smooth' });
+      }
+      prev.addEventListener('click', function () { mover(-1); });
+      next.addEventListener('click', function () { mover(1); });
+      grid.addEventListener('scroll', estadoFlechas, { passive: true });
+      window.addEventListener('resize', estadoFlechas);
+      estadoFlechas();
+
+      // Canciones nuevas del canal (auto/videos.php)
+      videosNuevos.then(function (data) {
+        var cargadas = {};
+        songs.forEach(function (s) { cargadas[slugify(s.title)] = true; });
+        var nuevas = (data.songs || []).filter(function (s) { return !cargadas[slugify(s.title)]; });
+        if (!nuevas.length) return;
+        nuevas.forEach(function (s) {
+          songs.push({
+            title: String(s.title).replace(/[<>"&]/g, ''),
+            cover: s.thumbnail,
+            url: s.youtubeUrl
+          });
+        });
+        pintarCanciones();
+        grid.scrollLeft = 0;
+        estadoFlechas();
+      }).catch(function () {});
     })();
   </script>
 

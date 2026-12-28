@@ -6030,3 +6030,55 @@ body.has-sections .serie-section::before {
   text-transform: uppercase;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
+
+/* ---------- "Nueva música" como carrusel (2 por vista; 1 en mobile) ---------- */
+.disco2__carousel { position: relative; }
+.disco2__carousel .disco2__grid {
+  --gap: clamp(14px, 2.2vw, 24px);
+  display: flex;
+  gap: var(--gap);
+  justify-content: flex-start;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 6px 0 14px;
+}
+.disco2__carousel .disco2__grid::-webkit-scrollbar { display: none; }
+.disco2__carousel .disco2__grid .song-card {
+  flex: 0 0 calc((100% - var(--gap)) / 2);
+  box-sizing: border-box;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+@media (max-width: 900px) {
+  .disco2__carousel .disco2__grid .song-card { flex-basis: 100%; }
+}
+.disco2__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(216, 178, 92, 0.6);
+  background: rgba(26, 14, 46, 0.92);
+  color: #f3d98b;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+.disco2__arrow svg { width: 22px; height: 22px; }
+.disco2__arrow--prev { left: -18px; }
+.disco2__arrow--next { right: -18px; }
+.disco2__arrow:disabled { opacity: 0.3; cursor: default; }
+.disco2__arrow[hidden] { display: none; }
+@media (max-width: 700px) {
+  .disco2__arrow--prev { left: -8px; }
+  .disco2__arrow--next { right: -8px; }
+}
+/* Logos de plataformas más chicos */
+.disco2__carousel .song-card__platforms-icons { --s: 0.42; }
+@media (min-width: 1100px) { .disco2__carousel .song-card__platforms-icons { --s: 0.5; } }

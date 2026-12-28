@@ -61,6 +61,31 @@ const SPECIAL_EPISODES = ['halloween' => 'Halloween', 'navidad' => 'Navidad'];
 // 3 => [1] (el panel arma solo la columna resumen y el botón de la temporada).
 const EXTRA_SEASONS = [2 => [1, 2, 3, 4]];
 
+// Suma a las dos listas de arriba los episodios que la web agregó sola desde
+// YouTube (auto/videos.php), así el panel los mide sin tocar este archivo.
+function episodeLists()
+{
+    $seasons = EXTRA_SEASONS;
+    $specials = SPECIAL_EPISODES;
+    $file = __DIR__ . '/../auto/videos-cache.json';
+    $cache = is_file($file) ? json_decode(file_get_contents($file), true) : null;
+    foreach (($cache['videos'] ?? []) as $v) {
+        if (!empty($v['song'])) continue;
+        if (!empty($v['special'])) {
+            $slug = strtr(mb_strtolower($v['title'], 'UTF-8'), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n']);
+            $slug = trim(preg_replace('/[^a-z0-9]+/', '_', $slug), '_');
+            if ($slug !== '' && !isset($specials[$slug])) $specials[$slug] = $v['title'];
+        } else {
+            $s = (int) $v['season'];
+            $n = (int) $v['episode'];
+            if ($s >= 2 && !in_array($n, $seasons[$s] ?? [], true)) $seasons[$s][] = $n;
+        }
+    }
+    ksort($seasons);
+    foreach ($seasons as &$nums) sort($nums);
+    return [$seasons, $specials];
+}
+
 const YOUTUBE_SUB_BUTTONS = ['social_youtube', 'proximos_episodios_canal', 'footer_babidibu_tv'];
 const ALBUM_BUTTONS = ['escuchar_album', 'social_spotify'];
 const GOAL_BUTTONS_SQL = "button IN ('ver_serie','escuchar_album','social_spotify','social_youtube','proximos_episodios_canal','footer_babidibu_tv') OR button REGEXP '^(episodio_([0-9]+|t[0-9]+_[0-9]+|especial_[a-z0-9_]+)|tema_[a-z0-9_]+)$'";
@@ -338,10 +363,11 @@ function conversionBreakdown($pdo, $dimSql, $dimAlias, $cond, $condParam, $range
     foreach (EPISODE_NUMBERS as $n) {
         $epDefs[] = ['key' => "ep$n", 'button' => "episodio_$n", 'n' => $n, 'season' => 1];
     }
-    foreach (SPECIAL_EPISODES as $slug => $label) {
+    [$extraSeasons, $specials] = episodeLists();
+    foreach ($specials as $slug => $label) {
         $epDefs[] = ['key' => "sp_$slug", 'button' => "episodio_especial_$slug", 'label' => $label];
     }
-    foreach (EXTRA_SEASONS as $season => $nums) {
+    foreach ($extraSeasons as $season => $nums) {
         foreach ($nums as $n) {
             $epDefs[] = ['key' => "t{$season}ep$n", 'button' => "episodio_t{$season}_$n", 'n' => $n, 'season' => $season];
         }
