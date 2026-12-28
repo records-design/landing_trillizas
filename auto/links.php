@@ -5,6 +5,10 @@ return [
     //   'fbtDMwCTaWM' => 'https://linktw.in/xxxxx',
     'links' => [
     ],
+    // Episodio cargado a mano: 'ID' => [temporada, número, 'Título', 'fecha'].
+    'episodios' => [
+        'B7Orhb4ToEE' => [2, 5, 'Mi Doctora Amiga', '2026-12-28T16:00:35+00:00'],
+    ],
     // Para que un video NO aparezca en la web:
     //   'fbtDMwCTaWM',
     'ocultar' => [
