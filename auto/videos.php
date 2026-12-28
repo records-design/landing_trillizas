@@ -1,11 +1,10 @@
 <?php
-// Lee los últimos videos del canal BABIDIBU TV y devuelve los episodios y
-// especiales NUEVOS para que la landing los agregue sola. Lo llama index.html.
-// Solo cuentan los títulos con este formato:
-//   "Episodio 5 | T2 | Nombre del episodio | ..."
-//   "Lo que sea | Especial Navidad ..."  (o "Especial Pascua | ...")
-// Canciones: títulos con "canción", "canciones" o "videoclip".
-// Todo lo demás (shorts, saludos, lyric videos) se ignora.
+// Devuelve los episodios, especiales y canciones NUEVOS para que la landing
+// los agregue sola. Lo llama index.html.
+// Episodios: todo video largo que esté en la lista de su temporada (LISTAS),
+//   o con título "Episodio 5 | T2 | Nombre" / "... | Especial Navidad".
+// Canciones: los singles nuevos del artista en Deezer (llegan desde la
+//   distribuidora, igual que a Spotify), con su arte de tapa.
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
@@ -18,6 +17,23 @@ const TEMPORADA_ACTUAL = 2;   // para un especial, si todavía no hay episodios 
 // episodio, se llame como se llame. Temporada nueva = sumar su lista acá.
 const LISTAS = [2 => 'PLTuCe4nZkdP8'];
 const YA_CARGADOS = [2 => 4]; // último episodio de cada temporada que está en index.html
+const ARTISTA_DEEZER = 64218882;          // Las Trillizas de Oro
+const CANCIONES_DESDE = '2026-12-26';     // lo anterior ya está en index.html
+
+// Singles publicados (no los anunciados a futuro) desde CANCIONES_DESDE.
+function canciones() {
+    $ch = curl_init('https://api.deezer.com/artist/' . ARTISTA_DEEZER . '/albums?limit=100');
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_TIMEOUT => 5]);
+    $json = json_decode((string) curl_exec($ch), true);
+    $lista = [];
+    foreach (($json['data'] ?? []) as $a) {
+        $fecha = $a['release_date'] ?? '';
+        if (($a['record_type'] ?? '') !== 'single' || $fecha < CANCIONES_DESDE || $fecha > date('Y-m-d')) continue;
+        $nombre = trim(preg_replace('/\s*[\(\[][^\)\]]*[\)\]]/u', '', $a['title']));
+        $lista[(string) $a['id']] = ['title' => $nombre, 'thumbnail' => $a['cover_big'], 'published' => $fecha];
+    }
+    return $lista;
+}
 
 function limpiar($t) {
     $t = preg_replace('/[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{FE0F}\x{200D}]/u', '', $t);
@@ -84,7 +100,8 @@ if (!is_array($datos)) $datos = ['revisado' => 0, 'videos' => []];
 
 $ajustes = require __DIR__ . '/links.php';
 
-if (time() - $datos['revisado'] >= CADA) {
+if (!isset($datos['canciones']) || time() - $datos['revisado'] >= CADA) {
+    $datos['canciones'] = canciones() + ($datos['canciones'] ?? []);
     // 1) Canal: lo que se reconoce por el título.
     $temporada = TEMPORADA_ACTUAL;
     foreach ($datos['videos'] as $v) $temporada = max($temporada, $v['season'] ?? 0);
@@ -119,17 +136,22 @@ if (!empty($ajustes['episodios'])) {
 
 uasort($datos['videos'], fn($a, $b) => strcmp($a['published'], $b['published']));
 $salida = [];
-$canciones = [];
 foreach ($datos['videos'] as $id => $v) {
-    if (in_array($id, $ajustes['ocultar'], true)) continue;
+    if (!empty($v['song']) || in_array($id, $ajustes['ocultar'], true)) continue;
     unset($v['published']);
     $v['thumbnail'] = "https://i.ytimg.com/vi/$id/maxresdefault.jpg";
     $v['youtubeUrl'] = $ajustes['links'][$id] ?? "https://youtu.be/$id";
-    if (!empty($v['song'])) {
-        $v['thumbnail'] = "https://i.ytimg.com/vi/$id/hqdefault.jpg";
-        $canciones[] = $v;
-    } else {
-        $salida[] = $v;
-    }
+    $salida[] = $v;
 }
-echo json_encode(['episodes' => $salida, 'songs' => $canciones], JSON_UNESCAPED_UNICODE);
+// Canciones: el botón abre la búsqueda en Spotify, salvo que en links.php esté
+// el link directo (con el número de disco de Deezer como ID).
+$lista = $datos['canciones'] ?? [];
+uasort($lista, fn($a, $b) => strcmp($a['published'], $b['published']));
+$temas = [];
+foreach ($lista as $id => $c) {
+    if (in_array((string) $id, $ajustes['ocultar'], true)) continue;
+    $temas[] = ['title' => $c['title'], 'thumbnail' => $c['thumbnail'],
+        'youtubeUrl' => $ajustes['links'][$id]
+            ?? 'https://open.spotify.com/search/' . rawurlencode($c['title'] . ' Las Trillizas de Oro')];
+}
+echo json_encode(['episodes' => $salida, 'songs' => $temas], JSON_UNESCAPED_UNICODE);
